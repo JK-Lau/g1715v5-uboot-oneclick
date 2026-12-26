@@ -6,12 +6,12 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 
 	"github.com/lxn/walk"
 	. "github.com/lxn/walk/declarative"
 	"golang.org/x/crypto/ssh"
+	"golang.org/x/sys/windows"
 )
 
 const appVersion = "v1.0.23"
@@ -74,7 +74,7 @@ func main() {
 			writeCrashLog("main", r)
 		}
 	}()
-	a := &App{connMode: connModeSSH, uiThreadID: syscall.GetCurrentThreadId()}
+	a := &App{connMode: connModeSSH, uiThreadID: windows.GetCurrentThreadId()}
 	title := fmt.Sprintf("ZWRT U-Boot 一键刷机工具 · G1715V5 专版（%s · %s）", buildCommit, appVersion)
 	err := MainWindow{
 		AssignTo: &a.mw,
@@ -610,7 +610,7 @@ func (a *App) logf(format string, args ...interface{}) {
 }
 
 func (a *App) onUIThread() bool {
-	return a.uiThreadID != 0 && syscall.GetCurrentThreadId() == a.uiThreadID
+	return a.uiThreadID != 0 && windows.GetCurrentThreadId() == a.uiThreadID
 }
 
 func (a *App) setStatus(text string, col walk.Color) {
