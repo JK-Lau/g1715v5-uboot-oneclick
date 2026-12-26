@@ -65,6 +65,11 @@ var (
 )
 
 func main() {
+	defer func() {
+		if r := recover(); r != nil {
+			writeCrashLog("main", r)
+		}
+	}()
 	a := &App{connMode: connModeSSH}
 	title := fmt.Sprintf("ZWRT U-Boot 一键刷机工具 · G1715V5 专版（%s · %s）", buildCommit, appVersion)
 	err := MainWindow{
@@ -503,11 +508,13 @@ func (a *App) onFetchRemoteInstaller() {
 }
 
 func (a *App) onSelectSSH() {
+	defer a.recoverUI("切换 SSH")
 	a.telnetStock = false
 	a.selectConnMode(connModeSSH)
 }
 
 func (a *App) onSelectTelnet() {
+	defer a.recoverUI("切换 Telnet")
 	if a.busy {
 		return
 	}
