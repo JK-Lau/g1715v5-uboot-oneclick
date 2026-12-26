@@ -1,0 +1,41 @@
+name: Build Windows x64 — G1715V5
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Run portable core tests
+        run: go test boards.go device.go mtdrw.go sshclient.go telnetclient.go transfer.go installersource.go telnetflow.go boards_test.go installersource_test.go telnetflow_test.go
+
+  build:
+    needs: test
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Build Windows GUI EXE
+        run: go build -trimpath -ldflags "-H=windowsgui -s -w" -o ZWRT-U-Boot-OneClick-G1715V5-Windows-x64.exe .
+
+      - name: Upload EXE artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZWRT-U-Boot-OneClick-G1715V5-Windows-x64
+          path: ZWRT-U-Boot-OneClick-G1715V5-Windows-x64.exe
