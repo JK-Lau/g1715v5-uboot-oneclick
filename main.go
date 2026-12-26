@@ -3,8 +3,10 @@ package main
 import (
 	"fmt"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/lxn/walk"
@@ -15,7 +17,8 @@ import (
 const appVersion = "v1.0.23"
 
 type App struct {
-	mw *walk.MainWindow
+	mw         *walk.MainWindow
+	uiThreadID uint32
 
 	connMode    string
 	telnetStock bool
@@ -65,12 +68,13 @@ var (
 )
 
 func main() {
+	runtime.LockOSThread()
 	defer func() {
 		if r := recover(); r != nil {
 			writeCrashLog("main", r)
 		}
 	}()
-	a := &App{connMode: connModeSSH}
+	a := &App{connMode: connModeSSH, uiThreadID: syscall.GetCurrentThreadId()}
 	title := fmt.Sprintf("ZWRT U-Boot 一键刷机工具 · G1715V5 专版（%s · %s）", buildCommit, appVersion)
 	err := MainWindow{
 		AssignTo: &a.mw,
@@ -605,9 +609,13 @@ func (a *App) logf(format string, args ...interface{}) {
 	})
 }
 
+func (a *App) onUIThread() bool {
+	return a.uiThreadID != 0 && syscall.GetCurrentThreadId() == a.uiThreadID
+}
+
 func (a *App) setStatus(text string, col walk.Color) {
 	text = stripNUL(text)
-	a.mw.Synchronize(func() {
+	a.runOnUI(func() {
 		_ = a.statusLabel.SetText(stripNUL(text))
 		a.statusLabel.SetTextColor(col)
 	})
@@ -615,7 +623,7 @@ func (a *App) setStatus(text string, col walk.Color) {
 
 func (a *App) setDetail(text string, col walk.Color) {
 	text = stripNUL(text)
-	a.mw.Synchronize(func() {
+	a.runOnUI(func() {
 		_ = a.detailLabel.SetText(stripNUL(text))
 		a.detailLabel.SetTextColor(col)
 	})
@@ -634,6 +642,10 @@ func (a *App) setProgress(v int) {
 }
 
 func (a *App) runOnUI(fn func()) {
+	if a.onUIThread() {
+		fn()
+		return
+	}
 	done := make(chan struct{})
 	a.mw.Synchronize(func() {
 		fn()
