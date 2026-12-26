@@ -11,40 +11,40 @@ import (
 	"time"
 )
 
-func TestMatchG7615AV5(t *testing.T) {
+func TestMatchG1715V5(t *testing.T) {
 	p := DeviceProbe{
-		Compat:  []string{"zte,g7615av5", "zte,zxhn-g7615av5", "zte,zx279133"},
-		DTModel: "ZTE ZXHN G7615AV5",
+		Compat:  []string{"zte,g1715v5", "zte,zx279133"},
+		DTModel: "ZTE/CMCC G1715V5 (ZX279133 FTTR)",
 		Arch:    "aarch64",
-		ProcMTD: "dev:    size   erasesize  name\nmtd0: 00300000 00020000 \"boot\"\nmtd1: 02000000 00020000 \"ubi\"\n",
+		ProcMTD: "dev:    size   erasesize  name\nmtd0: 00300000 00020000 \"u-boot\"\nmtd6: 01000000 00020000 \"kernel\"\n",
 	}
 	det, err := MatchBoard(p)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if det.Board.Slug != "g7615av5" {
+	if det.Board.Slug != "g1715v5" {
 		t.Fatalf("got %s", det.Board.Slug)
 	}
 	if err := ValidateDetection(det); err != nil {
 		t.Fatal(err)
 	}
-	if det.BootPart != "mtd0 (boot)" || det.BootPartSize != 3*1024*1024 {
+	if det.BootPart != "mtd0 (u-boot)" || det.BootPartSize != 3*1024*1024 {
 		t.Fatalf("boot part %+v", det)
 	}
 }
 
-func TestMatchSG350HSizeMismatch(t *testing.T) {
+func TestMatchG1715V5SizeMismatch(t *testing.T) {
 	p := DeviceProbe{
-		Compat:  []string{"star,sg350h", "zte,sg351-sg350-v1.1", "zte,zx279133"},
-		DTModel: "STAR SG350H",
+		Compat:  []string{"zte,g1715v5", "zte,zx279133"},
+		DTModel: "ZTE/CMCC G1715V5 (ZX279133 FTTR)",
 		Arch:    "aarch64",
-		ProcMTD: "mtd0: 00300000 00020000 \"boot\"\n",
+		ProcMTD: "mtd0: 00200000 00020000 \"u-boot\"\n",
 	}
 	det, err := MatchBoard(p)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if det.Board.Slug != "sg350h" {
+	if det.Board.Slug != "g1715v5" {
 		t.Fatalf("got %s", det.Board.Slug)
 	}
 	if err := ValidateDetection(det); err == nil {
@@ -52,36 +52,10 @@ func TestMatchSG350HSizeMismatch(t *testing.T) {
 	}
 }
 
-func TestAmbiguousHX5WithoutModel(t *testing.T) {
-	p := DeviceProbe{Compat: []string{"zte,hx5-fm1pro", "zte,zx279132"}, Arch: "aarch64"}
-	if _, err := MatchBoard(p); err == nil || !strings.Contains(err.Error(), "歧义") {
-		t.Fatalf("expected ambiguity, got %v", err)
-	}
-}
-
-func TestHX5VariantsResolvedByModel(t *testing.T) {
-	p1 := DeviceProbe{Compat: []string{"zte,hx5-fm1pro", "zte,zx279132"}, DTModel: "ZTE ZXHN HX5-FM1Pro", Arch: "aarch64"}
-	d1, err := MatchBoard(p1)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if d1.Board.Slug != "zte_hx5_fm1pro" {
-		t.Fatalf("p1 got %s", d1.Board.Slug)
-	}
-	p2 := DeviceProbe{Compat: []string{"zte,hx5-fm1pro", "zte,zx279132"}, DTModel: "CMCC FTTR HX5-FM1Pro (vid=155)", Arch: "aarch64"}
-	d2, err := MatchBoard(p2)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if d2.Board.Slug != "g7615" {
-		t.Fatalf("p2 got %s", d2.Board.Slug)
-	}
-}
-
 func TestModelFallbackFromStock(t *testing.T) {
 	p := DeviceProbe{
 		Compat:  []string{"zte,zx279133"},
-		DTModel: "ZTE ZXHN F7005MV3",
+		DTModel: "ZTE/CMCC G1715V5 (ZX279133 FTTR)",
 		Arch:    "aarch64",
 		ProcMTD: "mtd0: 00300000 00020000 \"u-boot\"\n",
 	}
@@ -89,7 +63,7 @@ func TestModelFallbackFromStock(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if det.Board.Slug != "f7005mv3" {
+	if det.Board.Slug != "g1715v5" {
 		t.Fatalf("got %s reason=%s", det.Board.Slug, det.MatchReason)
 	}
 	if err := ValidateDetection(det); err != nil {
@@ -107,7 +81,7 @@ func TestInstallAssetsEmbedded(t *testing.T) {
 }
 
 func TestStockForceModeCommands(t *testing.T) {
-	remote := "/tmp/zwrt-uboot-install-f7005mv3"
+	remote := "/tmp/zwrt-uboot-install-g1715v5"
 	if got := installerCheckCommand(remote, true); !strings.Contains(got, "--check") || !strings.Contains(got, "--force-board") {
 		t.Fatalf("check command missing force-board: %s", got)
 	}
@@ -122,11 +96,11 @@ func TestStockForceModeCommands(t *testing.T) {
 	}
 	p := DeviceProbe{
 		Compat:  []string{"zte,133"},
-		DTModel: "ZTE ZXHN F7005MV3",
+		DTModel: "ZTE/CMCC G1715V5",
 		Arch:    "aarch64",
 		ProcMTD: "mtd0: 00300000 00020000 \"boot\"\n",
 	}
-	det := detectionForBoard(boardBySlug["f7005mv3"], p, "manual")
+	det := detectionForBoard(boardBySlug["g1715v5"], p, "manual")
 	if err := ValidateDetection(det); err != nil {
 		t.Fatal(err)
 	}
@@ -137,14 +111,14 @@ func TestStockForceModeCommands(t *testing.T) {
 		t.Fatal(err)
 	}
 	p.ProcMTD = "mtd0: 02000000 00020000 \"boot\"\n"
-	det = detectionForBoard(boardBySlug["f7005mv3"], p, "manual")
+	det = detectionForBoard(boardBySlug["g1715v5"], p, "manual")
 	if err := ValidateDetection(det); err == nil {
 		t.Fatalf("expected boot size mismatch")
 	}
 }
 
 func TestCleanDeviceTextStripsNUL(t *testing.T) {
-	if got := cleanDeviceText("ZTE ZXHN G7615AV5\x00"); got != "ZTE ZXHN G7615AV5" {
+	if got := cleanDeviceText("ZTE/CMCC G1715V5\x00"); got != "ZTE/CMCC G1715V5" {
 		t.Fatalf("cleanDeviceText got %q", got)
 	}
 }
@@ -154,13 +128,13 @@ type fakeNULProbeClient struct{}
 func (fakeNULProbeClient) runCmd(cmd string, timeout time.Duration) (string, int, error) {
 	switch {
 	case strings.Contains(cmd, "device-tree/compatible"):
-		return "zte,g7615av5\x00zte,zxhn-g7615av5\x00zte,zx279133\x00", 0, nil
+		return "zte,g1715v5\x00zte,zxhn-g1715v5\x00zte,zx279133\x00", 0, nil
 	case strings.Contains(cmd, "device-tree/model"):
-		return "ZTE ZXHN G7615AV5\x00", 0, nil
+		return "ZTE/CMCC G1715V5\x00", 0, nil
 	case strings.Contains(cmd, "/tmp/sysinfo/model"):
-		return "ZTE ZXHN G7615AV5\x00", 0, nil
+		return "ZTE/CMCC G1715V5\x00", 0, nil
 	case strings.Contains(cmd, "/tmp/sysinfo/board_name"):
-		return "zte,g7615av5\x00", 0, nil
+		return "zte,g1715v5\x00", 0, nil
 	case strings.Contains(cmd, "uname -m"):
 		return "aarch64\x00", 0, nil
 	default:
@@ -205,7 +179,7 @@ func TestFetchProbeStripsNUL(t *testing.T) {
 			t.Fatalf("Compat contains NUL: %q", v)
 		}
 	}
-	if p.DTModel != "ZTE ZXHN G7615AV5" || p.Arch != "aarch64" || len(p.Compat) != 3 {
+	if p.DTModel != "ZTE/CMCC G1715V5" || p.Arch != "aarch64" || len(p.Compat) != 3 {
 		t.Fatalf("unexpected probe: %+v", p)
 	}
 }
@@ -365,9 +339,7 @@ func TestChooseMtdRWMatchesKernel(t *testing.T) {
 
 func TestLatestInstallerAssetsImported(t *testing.T) {
 	want := map[string]string{
-		"sg350h": "da69ff54f9d4f8b8fffec6d580bdc9da3fd7b9d1eb3b7fe44cb9f45ba6ff7ad9",
-		"sg651h": "940a529c828f5d4d0498aee4aa7d7ff96def3e8e4fd4d95139b76875d23c3e6e",
-		"g100":   "5636cb989223c0ce1ca3c0d701b85808c487c664ac063d94cbd13c2bb0a7e99c",
+		"g1715v5": "4b4db03fe62aae52cac24ca56c66867bc7df9e49460615d35d35f4a04fd2f60f",
 	}
 	for slug, hash := range want {
 		got, _, err := installerSHA256(slug)
@@ -439,7 +411,7 @@ func TestFetchProbeFallsBackToELFHeaderWhenUnameAndCpuInfoEmpty(t *testing.T) {
 	}
 }
 
-func TestStockG7615V1BrokenUnameManualModePasses(t *testing.T) {
+func TestG1715V5BrokenUnameManualModePasses(t *testing.T) {
 	c := brokenUnameStockClient{
 		cpuInfo: "processor : 0\nCPU architecture: 8\n",
 	}
@@ -447,9 +419,9 @@ func TestStockG7615V1BrokenUnameManualModePasses(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	p.DTModel = "ZTE 132S"
+	p.DTModel = "ZTE 133"
 	p.ProcMTD = "mtd0: 10000000 00020000 \"whole flash\"\nmtd1: 00300000 00020000 \"u-boot\"\n"
-	det := detectionForBoard(boardBySlug["g7615"], *p, "手动指定（原厂固件模式）")
+	det := detectionForBoard(boardBySlug["g1715v5"], *p, "手动指定（原厂固件模式）")
 	if err := ValidateDetection(det); err != nil {
 		t.Fatal(err)
 	}
@@ -457,64 +429,64 @@ func TestStockG7615V1BrokenUnameManualModePasses(t *testing.T) {
 		t.Fatalf("unexpected boot part: %q %d", det.BootPart, det.BootPartSize)
 	}
 	if err := validateStockForceMode(det); err != nil {
-		t.Fatalf("stock G7615 V1 should pass: %v", err)
+		t.Fatalf("stock G1715V5 should pass: %v", err)
 	}
 }
 
 func TestResolveManualBoardIndexPrefersDisplayedSelection(t *testing.T) {
-	var g7615Idx int
+	var g1715v5Idx int
 	for i, b := range boards {
-		if b.Slug == "g7615" {
-			g7615Idx = i + 1
+		if b.Slug == "g1715v5" {
+			g1715v5Idx = i + 1
 			break
 		}
 	}
-	if g7615Idx == 0 {
-		t.Fatal("g7615 board missing")
+	if g1715v5Idx == 0 {
+		t.Fatal("g1715v5 board missing")
 	}
-	g7615 := boards[g7615Idx-1]
-	label := g7615.Slug + " — " + g7615.Model
+	g1715v5 := boards[g1715v5Idx-1]
+	label := g1715v5.Slug + " — " + g1715v5.Model
 
-	if got := resolveManualBoardIndex(0, label); got != g7615Idx {
-		t.Fatalf("stale index 0 with displayed %q should resolve to %d, got %d", label, g7615Idx, got)
+	if got := resolveManualBoardIndex(0, label); got != g1715v5Idx {
+		t.Fatalf("stale index 0 with displayed %q should resolve to %d, got %d", label, g1715v5Idx, got)
 	}
-	if got := resolveManualBoardIndex(-1, label); got != g7615Idx {
-		t.Fatalf("text fallback failed: got %d, want %d", got, g7615Idx)
+	if got := resolveManualBoardIndex(-1, label); got != g1715v5Idx {
+		t.Fatalf("text fallback failed: got %d, want %d", got, g1715v5Idx)
 	}
-	if got := resolveManualBoardIndex(g7615Idx, "自动识别（推荐）"); got != 0 {
+	if got := resolveManualBoardIndex(g1715v5Idx, "自动识别（推荐）"); got != 0 {
 		t.Fatalf("auto label should resolve to 0, got %d", got)
 	}
-	if got := resolveManualBoardIndex(g7615Idx, ""); got != g7615Idx {
+	if got := resolveManualBoardIndex(g1715v5Idx, ""); got != g1715v5Idx {
 		t.Fatalf("empty text should fall back to current index, got %d", got)
 	}
 }
 
-func TestStockG7615V1Zte132SAutoMatches(t *testing.T) {
+func TestStockG1715V5Zte133AutoMatches(t *testing.T) {
 	p := DeviceProbe{
-		DTModel: "ZTE 132S",
+		DTModel: "ZTE 133",
 		Arch:    "aarch64",
 		ProcMTD: `dev:    size   erasesize  name
 mtd0: 10000000 00020000 "whole flash"
 mtd1: 00300000 00020000 "u-boot"
 mtd2: 00200000 00020000 "others"
-mtd3: 00400000 00020000 "parameter tags"
-mtd4: 00400000 00020000 "wlan"
+mtd3: 00200000 00020000 "parameter tags"
+mtd4: 00200000 00020000 "wlan"
 mtd5: 00800000 00020000 "usercfg"
-mtd6: 01000000 00020000 "framework"
-mtd7: 01000000 00020000 "framework1"
-mtd8: 00200000 00020000 "dbus"
-mtd9: 03000000 00020000 "kernel1"
-mtd10: 03000000 00020000 "kernel2"
-mtd11: 06800000 00020000 "plugin_data"
-mtd12: 02420000 00020000 "rootfs1"
+mtd6: 00600000 00020000 "middle"
+mtd7: 03000000 00020000 "kernel1"
+mtd8: 03000000 00020000 "kernel2"
+mtd9: 02c00000 00020000 "osgi1"
+mtd10: 02c00000 00020000 "osgi2"
+mtd11: 03100000 00020000 "plugin_data"
+mtd12: 03000000 00020000 "rootfs1"
 mtd13: 02b20000 00020000 "rootfs2"`,
 	}
 	det, err := MatchBoard(p)
 	if err != nil {
-		t.Fatalf("ZTE 132S G7615 V1 stock layout should auto match: %v", err)
+		t.Fatalf("ZTE 133 G1715V5 stock layout should auto match: %v", err)
 	}
-	if det.Board.Slug != "g7615" {
-		t.Fatalf("got %s, want g7615", det.Board.Slug)
+	if det.Board.Slug != "g1715v5" {
+		t.Fatalf("got %s, want g1715v5", det.Board.Slug)
 	}
 	if err := ValidateDetection(det); err != nil {
 		t.Fatal(err)
@@ -522,21 +494,20 @@ mtd13: 02b20000 00020000 "rootfs2"`,
 	if err := validateStockForceMode(det); err != nil {
 		t.Fatal(err)
 	}
-	p.DTModel = "ZTE 132S"
 	p.ProcMTD = "mtd0: 10000000 00020000 \"whole flash\"\nmtd1: 00300000 00020000 \"u-boot\"\n"
 	if _, err := MatchBoard(p); err == nil {
-		t.Fatal("generic ZTE 132S without full G7615 V1 layout must not auto match")
+		t.Fatal("generic ZTE 133 without full G1715V5 layout must not auto match")
 	}
 }
 
 func TestInstallerSuccessMarkers(t *testing.T) {
 	normalFlash := "[3/4] Full-partition read-back verification...\n" +
 		"  [OK] 100% byte-for-byte verified (1024 KiB, sha256=abc)\n\n" +
-		"[4/4] DONE! ZWRT U-Boot installed safely (recovery WebUI: http://192.168.1.1).\n"
+		"[4/4] DONE! ZWRT U-Boot installed safely (recovery WebUI: http://192.168.10.1).\n"
 	hookFlash := "[3/4] Full-partition read-back verification...\n" +
 		"  [OK] 100% byte-for-byte verified (1024 KiB, sha256=abc)\n\n" +
 		"[4/4] DONE! ZWRT U-Boot + 22B bootzpon hook + env (ub_a/ub_b/o/bootdelay=3) installed!\n" +
-		"      Next reboot boots directly into ZWRT U-Boot (WebUI: http://192.168.1.1).\n"
+		"      Next reboot boots directly into ZWRT U-Boot (WebUI: http://192.168.10.1).\n"
 
 	if !installerFlashSucceeded(normalFlash, 0) {
 		t.Fatal("normal flash success output rejected")

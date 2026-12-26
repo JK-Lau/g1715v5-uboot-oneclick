@@ -151,17 +151,17 @@ func (s *mockTelnetServer) attachShell(conn net.Conn) {
 func makeShimDir(t *testing.T, stock bool) string {
 	t.Helper()
 	dir := t.TempDir()
-	compat := `printf 'zte,g7615av5\0zte,zxhn-g7615av5\0zte,zx279133\0'`
-	dtModel := `printf 'ZTE ZXHN G7615AV5\0'`
-	release := `printf "DISTRIB_ID='ImmortalWrt'\nDISTRIB_DEVICE='zte_g7615av5'\n"`
-	sysModel := `printf 'ZTE ZXHN G7615AV5\n'`
-	sysBoard := `printf 'zte,g7615av5\n'`
+	compat := `printf 'zte,g1715v5\0zte,zxhn-g1715v5\0zte,zx279133\0'`
+	dtModel := `printf 'ZTE/CMCC G1715V5\0'`
+	release := `printf "DISTRIB_ID='ImmortalWrt'\nDISTRIB_DEVICE='zte_g1715v5'\n"`
+	sysModel := `printf 'ZTE/CMCC G1715V5\n'`
+	sysBoard := `printf 'zte,g1715v5\n'`
 	ubusSh := `#!/bin/sh
-printf '{"board_name":"zte,g7615av5","model":"ZTE ZXHN G7615AV5","compatible":["zte,g7615av5","zte,zxhn-g7615av5","zte,zx279133"]}\n'
+printf '{"board_name":"zte,g1715v5","model":"ZTE/CMCC G1715V5","compatible":["zte,g1715v5","zte,zxhn-g1715v5","zte,zx279133"]}\n'
 `
 	if stock {
 		compat = `printf 'zte,133\0'`
-		dtModel = `printf 'ZTE ZXHN F7005MV3\0'`
+		dtModel = `printf 'ZTE/CMCC G1715V5\0'`
 		release = `true`
 		sysModel = `true`
 		sysBoard = `true`
@@ -221,7 +221,7 @@ func TestTelnetFullWorkflowWithPassword(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if det.Board.Slug != "g7615av5" {
+	if det.Board.Slug != "g1715v5" {
 		t.Fatalf("detected %s", det.Board.Slug)
 	}
 	if err := ValidateDetection(det); err != nil {
@@ -300,7 +300,7 @@ func TestStockFirmwareF7005MV3ForceMode(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if det.Board.Slug != "f7005mv3" {
+	if det.Board.Slug != "g1715v5" {
 		t.Fatalf("stock detect got %s", det.Board.Slug)
 	}
 	if !IsStockFirmware(det.Probe) {
@@ -347,7 +347,7 @@ func TestTelnetAdminAutoSuRoot(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if det.Board.Slug != "f7005mv3" {
+	if det.Board.Slug != "g1715v5" {
 		t.Fatalf("stock detect got %s", det.Board.Slug)
 	}
 }
@@ -390,7 +390,7 @@ func TestTelnetRootWithEchoOnAndNoStty(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if det.Board.Slug != "f7005mv3" {
+	if det.Board.Slug != "g1715v5" {
 		t.Fatalf("stock detect got %s", det.Board.Slug)
 	}
 }

@@ -57,7 +57,7 @@ func TestHF2StockEcho(t *testing.T) {
 	}
 }
 func TestHF2ExactG7615AV5(t *testing.T) {
-	data, e := installerBytes("g7615av5")
+	data, e := installerBytes("g1715v5")
 	if e != nil || len(data) != 925600 || fmt.Sprintf("%x", sha256.Sum256(data)) != "988f76dfb50c9a87c8edbb142e51069570e5ccbd33df93135fb90bcc82a00670" {
 		t.Fatal("wrong installer")
 	}
@@ -164,7 +164,7 @@ func TestHF3NoBase64OrOctal(t *testing.T) {
 			c := wireTest(t, true, shim)
 			logs := ""
 			c.transferLog = func(f string, a ...interface{}) { logs += fmt.Sprintf(f, a...) + "\n" }
-			data, e := installerBytes("g7615av5")
+			data, e := installerBytes("g1715v5")
 			if e != nil {
 				t.Fatal(e)
 			}

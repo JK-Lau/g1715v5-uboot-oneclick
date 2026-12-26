@@ -263,17 +263,12 @@ func MatchBoard(p DeviceProbe) (*Detection, error) {
 			if !compatSet[lc] {
 				continue
 			}
-			switch {
-			case genericCompat[lc]:
+			if genericCompat[lc] {
 				score += 1
-				why = append(why, "compat:"+lc)
-			case lc == "zte,hx5-fm1pro":
-				score += 50
-				why = append(why, "compat:"+lc)
-			default:
+			} else {
 				score += 100
-				why = append(why, "compat:"+lc)
 			}
+			why = append(why, "compat:"+lc)
 		}
 		ms, mw := modelMatchScore(b, texts)
 		score += ms
@@ -309,11 +304,11 @@ func MatchBoard(p DeviceProbe) (*Detection, error) {
 	return detectionForBoard(win.b, p, strings.Join(win.why, " + ")), nil
 }
 
-// matchStockGenericPlatform 识别原厂 G7615 V1 的通用 DT 型号 `ZTE 132S`。
+// matchStockGenericPlatform 识别原厂 G1715V5 的通用 DT 型号 `ZTE 133`。
 // 该型号本身不足以区分机型，因此同时要求 mtd1(u-boot)=3072 KiB 且具备
-// G7615 V1 原厂完整分区布局，避免仅凭通用型号误刷其他设备。
+// G1715V5 原厂完整分区布局，避免仅凭通用型号误刷其他设备。
 func matchStockGenericPlatform(p DeviceProbe) *Detection {
-	if !strings.EqualFold(strings.TrimSpace(p.DTModel), "ZTE 132S") {
+	if !strings.EqualFold(strings.TrimSpace(p.DTModel), "ZTE 133") {
 		return nil
 	}
 	parts := ParseProcMtd(p.ProcMTD)
@@ -332,16 +327,16 @@ func matchStockGenericPlatform(p DeviceProbe) *Detection {
 	if !bootOK {
 		return nil
 	}
-	for _, required := range []string{"others", "parameter tags", "wlan", "usercfg", "framework", "framework1", "dbus", "kernel1", "kernel2", "plugin_data", "rootfs1", "rootfs2"} {
+	for _, required := range []string{"others", "parameter tags", "wlan", "usercfg", "middle", "kernel1", "kernel2", "osgi1", "rootfs1", "rootfs2"} {
 		if !names[required] {
 			return nil
 		}
 	}
-	b, ok := boardBySlug["g7615"]
+	b, ok := boardBySlug["g1715v5"]
 	if !ok {
 		return nil
 	}
-	return detectionForBoard(b, p, "原厂 DT model ZTE 132S + G7615 V1 分区布局（u-boot 3072 KiB）")
+	return detectionForBoard(b, p, "原厂 DT model ZTE 133 + G1715V5 分区布局（u-boot 3072 KiB）")
 }
 
 // detectionForBoard 在自动匹配失败（例如原厂固件 DT compatible 为通用值）时，
@@ -354,10 +349,6 @@ func detectionForBoard(b Board, p DeviceProbe, reason string) *Detection {
 		FlashAllowed: true,
 	}
 	det.InstallerHash, det.InstallerSize, _ = installerSHA256(b.Slug)
-	if b.Slug == "g100s_17n3" {
-		det.FlashAllowed = false
-		det.BlockReason = "G100S-17N3 默认锁死 mtd1 写入，仅开放 TTL 纯内存测试，不支持一键刷入"
-	}
 	return det
 }
 

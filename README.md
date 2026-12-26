@@ -1,12 +1,12 @@
 # ZWRT U-Boot 一键刷机工具 · ZTE/CMCC G1715V5 专版（Windows x64）
 
-> 基于上游 [`1948067484/zwrt-uboot-oneclick`](https://github.com/1948067484/zwrt-uboot-oneclick) 构建，新增并默认启用 **G1715V5 / ZX279133** 支持。配套引导层仓库 [`JK-Lau/g1715v5-uboot-build`](https://github.com/JK-Lau/g1715v5-uboot-build)。
+> 基于上游 [`1948067484/zwrt-uboot-oneclick`](https://github.com/1948067484/zwrt-uboot-oneclick) 构建，**仅保留 ZTE/CMCC G1715V5（ZX279133）单型号**，上游其余机型与安装器已全部移除。配套引导层仓库 [`JK-Lau/g1715v5-uboot-build`](https://github.com/JK-Lau/g1715v5-uboot-build)。
 
 ## G1715V5 适配内容
 
 - 内嵌 `zwrt-uboot-install-g1715v5`（925,600 B，SHA256 `4b4db03fe62aae52cac24ca56c66867bc7df9e49460615d35d35f4a04fd2f60f`），对应 [`g1715v5-uboot-build` v2026.12.27](https://github.com/JK-Lau/g1715v5-uboot-build/releases/tag/v2026.12.27)（上游 `ba32ab61`），并写入 `assets/SHA256SUMS`。
-- `assets/boards.json` 新增 `g1715v5`：`model = ZTE/CMCC G1715V5 (ZX279133 FTTR)`、`compatibles = zte,g1715v5 / zte,zxhn-g1715v5`、`mtd1_size = 3145728`（3 MiB）、`stock_env_size = 131072`；同时保留上游其余机型兼容。
-- GUI 标题与「仅测试上传」默认机型设为 `g1715v5`；「远程获取最新安装器」指向本仓库最新 Release。
+- `assets/boards.json` 仅含 `g1715v5`：`model = ZTE/CMCC G1715V5 (ZX279133 FTTR)`、`compatibles = zte,g1715v5 / zte,zxhn-g1715v5`、`mtd1_size = 3145728`（3 MiB）、`stock_env_size = 131072`；原厂 DT model `ZTE 133` 在完整 G1715V5 分区布局下可自动识别。
+- GUI 默认 IP `192.168.10.1`、Telnet 用户名 `root`（密码已预填）；「仅测试上传」默认机型为 `g1715v5`；「远程获取最新安装器」指向本仓库最新 Release。
 - 内置 `mtd-rw.ko`（`vermagic=7.3.10`，与 G1715V5 ZWRT 内核一致），仅在 `--check` 报告 boot 只读时加载；原厂固件 boot 本身可写，不加载模块。
 
 ## 功能
@@ -22,7 +22,7 @@
 
 1. 下载 Actions 编译产物 `ZWRT-U-Boot-OneClick-G1715V5-Windows-x64.exe` 并运行。
 2. 选择 `● Telnet（明文）`，询问「当前设备是否运行原厂固件？」时选 **是**。
-3. 填写设备 IP `192.168.10.1`、端口 `23`、原厂账号密码（无密码设备勾选“无密码登录”）；Telnet 仅限可信局域网，若已开启 SSH 可改用 `● SSH`。
+3. 填写设备 IP `192.168.10.1`、端口 `23`、Telnet 用户名 `root` 与原厂密码（工具已预填默认连接参数）；Telnet 仅限可信局域网，若已开启 SSH 可改用 `● SSH`。
 4. 在「原厂固件模式机型」选择 `g1715v5 — ZTE/CMCC G1715V5 (ZX279133 FTTR)`，点击「自动检测型号」确认或直接点击「原厂固件刷 U-Boot / 一键刷入 U-Boot」。
 5. 体检通过后确认刷写；完成后按提示重启。原厂引导备份保存在 EXE 同目录 `backups/`。
 6. 如需排查传输链路，先点「仅测试上传」或「仅做只读体检」（只读、不写 flash）。

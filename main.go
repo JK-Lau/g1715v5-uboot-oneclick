@@ -139,13 +139,13 @@ func main() {
 						Layout: Grid{Columns: 8, Spacing: 6, MarginsZero: true},
 						Children: []Widget{
 							Label{Text: "设备 IP:"},
-							LineEdit{AssignTo: &a.addrEdit, Text: "192.168.1.1", MinSize: Size{Width: 150}},
+							LineEdit{AssignTo: &a.addrEdit, Text: "192.168.10.1", MinSize: Size{Width: 150}},
 							Label{Text: "端口:"},
 							LineEdit{AssignTo: &a.portEdit, Text: "22", MinSize: Size{Width: 70}},
 							Label{Text: "用户名:"},
 							LineEdit{AssignTo: &a.userEdit, Text: "root", MinSize: Size{Width: 100}},
 							Label{Text: "密码:"},
-							LineEdit{AssignTo: &a.passEdit, PasswordMode: true, MinSize: Size{Width: 150}},
+							LineEdit{AssignTo: &a.passEdit, Text: "12345", PasswordMode: true, MinSize: Size{Width: 150}},
 						},
 					},
 					Composite{
@@ -971,7 +971,7 @@ func (a *App) performFlash(c deviceClient, det *Detection, forceBoard, wantBacku
 	if forceBoard {
 		modeNote = "\n刷写模式：原厂固件模式（--force-board）"
 	}
-	msg := fmt.Sprintf("设备：%s（%s）\nZWRT U-Boot 已成功刷入并通过全分区回读校验。%s\n\n恢复 WebUI：http://192.168.1.1", det.Board.Model, det.Board.Slug, modeNote)
+	msg := fmt.Sprintf("设备：%s（%s）\nZWRT U-Boot 已成功刷入并通过全分区回读校验。%s\n\n恢复 WebUI：http://192.168.10.1", det.Board.Model, det.Board.Slug, modeNote)
 	if backupLocal != "" {
 		msg += "\n原厂引导备份已保存到电脑：\n" + backupLocal
 	} else if wantBackup {
@@ -1277,7 +1277,7 @@ func (a *App) onModels() {
 	for i, b := range boards {
 		sb.WriteString(fmt.Sprintf("%2d. %-18s %-32s [%s]\n", i+1, b.Slug, b.Model, b.Soc))
 	}
-	sb.WriteString("\n自动校验依据：/proc/device-tree/compatible、DT model、/tmp/sysinfo/model、ubus system board、/proc/mtd。\n仅 g100s_17n3 默认不允许一键刷入（仅 TTL 纯内存测试）。")
+	sb.WriteString("\n自动校验依据：/proc/device-tree/compatible、DT model、/tmp/sysinfo/model、ubus system board、/proc/mtd。\n原厂固件 DT model 为 ZTE 133 时，需同时匹配 G1715V5 完整原厂分区布局（u-boot 3072 KiB）或手动指定机型。")
 	walk.MsgBox(a.mw, "支持的 ZWRT U-Boot 机型", stripNUL(sb.String()), walk.MsgBoxOK|walk.MsgBoxIconInformation)
 }
 

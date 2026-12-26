@@ -36,21 +36,21 @@ func (m *mockSSH) handleExec(ch ssh.Channel, cmd string) {
 	write := func(s string) { _, _ = io.WriteString(ch, s) }
 	switch {
 	case strings.Contains(cmd, "device-tree/compatible"):
-		_, _ = ch.Write([]byte("zte,g7615av5\x00zte,zxhn-g7615av5\x00zte,zx279133\x00"))
+		_, _ = ch.Write([]byte("zte,g1715v5\x00zte,zxhn-g1715v5\x00zte,zx279133\x00"))
 	case strings.Contains(cmd, "device-tree/model"):
-		write("ZTE ZXHN G7615AV5\x00")
+		write("ZTE/CMCC G1715V5\x00")
 	case strings.Contains(cmd, "/tmp/sysinfo/model"):
-		write("ZTE ZXHN G7615AV5\n")
+		write("ZTE/CMCC G1715V5\n")
 	case strings.Contains(cmd, "/tmp/sysinfo/board_name"):
-		write("zte,g7615av5\n")
+		write("zte,g1715v5\n")
 	case strings.Contains(cmd, "/etc/openwrt_release"):
-		write("DISTRIB_ID='ImmortalWrt'\nDISTRIB_DEVICE='zte_g7615av5'\n")
+		write("DISTRIB_ID='ImmortalWrt'\nDISTRIB_DEVICE='zte_g1715v5'\n")
 	case strings.Contains(cmd, "/proc/mtd"):
 		write("dev:    size   erasesize  name\nmtd0: 00300000 00020000 \"boot\"\nmtd1: 02000000 00020000 \"ubi\"\n")
 	case strings.Contains(cmd, "uname -m"):
 		write("aarch64\n")
 	case strings.Contains(cmd, "ubus call system board"):
-		write(`{"board_name":"zte,g7615av5","model":"ZTE ZXHN G7615AV5","compatible":["zte,g7615av5","zte,zxhn-g7615av5","zte,zx279133"]}`)
+		write(`{"board_name":"zte,g1715v5","model":"ZTE/CMCC G1715V5","compatible":["zte,g1715v5","zte,zxhn-g1715v5","zte,zx279133"]}`)
 	case strings.Contains(cmd, "sha256sum"):
 		m.mu.Lock()
 		sum := sha256.Sum256(m.uploaded)
@@ -61,11 +61,11 @@ func (m *mockSSH) handleExec(ch ssh.Channel, cmd string) {
 		write(fmt.Sprintf("%d\n", len(m.uploaded)))
 		m.mu.Unlock()
 	case strings.Contains(cmd, "--check"):
-		write("=== ZWRT Single-Binary U-Boot Installer (g7615av5 / zx279133) ===\nTarget MTD : /dev/mtd0 (name='boot', size=3072 KiB, rw=YES, bad_blks=0)\n[CHECK PASS] Audit succeeded cleanly (read-only mode, 0 bytes written).\n")
+		write("=== ZWRT Single-Binary U-Boot Installer (g1715v5 / zx279133) ===\nTarget MTD : /dev/mtd0 (name='boot', size=3072 KiB, rw=YES, bad_blks=0)\n[CHECK PASS] Audit succeeded cleanly (read-only mode, 0 bytes written).\n")
 	case strings.Contains(cmd, "--flash"):
-		write("[1/4] Writing & verifying full boot backup -> /tmp/zwrt-boot-backup-g7615av5-999.bin ...\n[4/4] DONE! ZWRT U-Boot installed safely (recovery WebUI: http://192.168.1.1).\n")
+		write("[1/4] Writing & verifying full boot backup -> /tmp/zwrt-boot-backup-g1715v5-999.bin ...\n[4/4] DONE! ZWRT U-Boot installed safely (recovery WebUI: http://192.168.10.1).\n")
 	case strings.Contains(cmd, "ls -1t /tmp/zwrt-boot-backup"):
-		write("/tmp/zwrt-boot-backup-g7615av5-999.bin\n")
+		write("/tmp/zwrt-boot-backup-g1715v5-999.bin\n")
 	case strings.Contains(cmd, "cat '/tmp/zwrt-boot-backup"):
 		_, _ = ch.Write(m.backup)
 	case strings.Contains(cmd, "--uninstall"):
@@ -162,7 +162,7 @@ func TestSSHFullWorkflow(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if det.Board.Slug != "g7615av5" {
+	if det.Board.Slug != "g1715v5" {
 		t.Fatalf("detected %s", det.Board.Slug)
 	}
 	if err := ValidateDetection(det); err != nil {
@@ -183,10 +183,10 @@ func TestSSHFullWorkflow(t *testing.T) {
 	if err != nil || code != 0 || !strings.Contains(out, "DONE! ZWRT U-Boot installed safely") {
 		t.Fatalf("flash failed: %v %d %q", err, code, out)
 	}
-	if p := parseBackupPath(out); p != "/tmp/zwrt-boot-backup-g7615av5-999.bin" {
+	if p := parseBackupPath(out); p != "/tmp/zwrt-boot-backup-g1715v5-999.bin" {
 		t.Fatalf("backup path parsed %q", p)
 	}
-	data, err := c.downloadFile("/tmp/zwrt-boot-backup-g7615av5-999.bin", 10*time.Second)
+	data, err := c.downloadFile("/tmp/zwrt-boot-backup-g1715v5-999.bin", 10*time.Second)
 	if err != nil || !bytes.Equal(data, mock.backup) {
 		t.Fatalf("backup download mismatch err=%v len=%d", err, len(data))
 	}
