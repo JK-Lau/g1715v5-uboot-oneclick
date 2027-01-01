@@ -4,9 +4,12 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  schedule:
+    # 北京时间每周四 06:20（UTC 周三 22:20）
+    - cron: '20 22 * * 3'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   test:
@@ -39,3 +42,20 @@ jobs:
         with:
           name: ZWRT-U-Boot-OneClick-G1715V5-Windows-x64
           path: ZWRT-U-Boot-OneClick-G1715V5-Windows-x64.exe
+
+      - name: Publish auto release
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="auto-$(TZ=Asia/Shanghai date +%Y.%m.%d)"
+          FILES="ZWRT-U-Boot-OneClick-G1715V5-Windows-x64.exe assets/zwrt-uboot-install-g1715v5 assets/SHA256SUMS"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" $FILES --clobber
+          else
+            gh release create "$TAG" $FILES \
+              --title "ZWRT U-Boot 一键刷机工具 · G1715V5 · $TAG（自动编译）" \
+              --notes "定时自动编译发布：G1715V5 单机型版，含 Windows x64 EXE、内嵌安装器与 SHA256SUMS。"
+          fi
